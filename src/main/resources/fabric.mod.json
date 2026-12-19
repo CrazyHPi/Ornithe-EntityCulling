@@ -9,8 +9,7 @@
 		"CrazyH"
 	],
 	"contact": {
-		"homepage": "https://github.com/CrazyHPi/ornithe-template",
-		"sources": "https://github.com/CrazyHPi/ornithe-template"
+		"sources": "https://github.com/CrazyHPi/Ornithe-EntityCulling"
 	},
 	"license": "tr7zw Protective License",
 	"icon": "assets/entityculling/icon.png",

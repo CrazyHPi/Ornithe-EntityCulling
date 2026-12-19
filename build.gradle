@@ -24,15 +24,16 @@ loom {
 //	accessWidenerPath = file("src/main/resources/example.accesswidener")
 
 	runs {
-		client { preferGradleTask = false }
+		client {
+			preferGradleTask = false
+			programArguments.add("--username=dev")
+			programArguments.addAll("--width=1600", "--height=900")
+		}
 		server { preferGradleTask = false }
 	}
 
 	runConfigs.configureEach {
 		jvmArguments.add("-Dmixin.debug.export=true")
-
-//		programArguments.add("--username=Crazy_H")
-		programArguments.addAll("--width=1600", "--height=900")
 	}
 }
 

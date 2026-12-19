@@ -31,5 +31,5 @@ public class DebugHudMixin {
 
         return list;
     }
-    
+
 }

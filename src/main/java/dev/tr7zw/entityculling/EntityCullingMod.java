@@ -32,20 +32,20 @@ public class EntityCullingMod implements ClientModInitializer {
     private Thread cullThread;
     protected KeyBinding keybind = new KeyBinding("key.entityculling.toggle", -1, "EntityCulling");
     protected boolean pressed = false;
-	
+
     public Config config;
     private final File settingsFile = new File(FabricLoader.getInstance().getConfigDir().toFile(), "entityculling.json");
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-	
-	//stats
-	public int renderedBlockEntities = 0;
-	public int skippedBlockEntities = 0;
-	public int renderedEntities = 0;
-	public int skippedEntities = 0;
-	//public int tickedEntities = 0;
-	//public int skippedEntityTicks = 0;
 
-	public void onInitialize() {
+    //stats
+    public int renderedBlockEntities = 0;
+    public int skippedBlockEntities = 0;
+    public int renderedEntities = 0;
+    public int skippedEntities = 0;
+    //public int tickedEntities = 0;
+    //public int skippedEntityTicks = 0;
+
+    public void onInitialize() {
         if (settingsFile.exists()) {
             try {
                 config = gson.fromJson(new String(Files.readAllBytes(settingsFile.toPath()), StandardCharsets.UTF_8),
@@ -58,21 +58,21 @@ public class EntityCullingMod implements ClientModInitializer {
             config = new Config();
             writeConfig();
         } else {
-            if(ConfigUpgrader.upgradeConfig(config)) {
+            if (ConfigUpgrader.upgradeConfig(config)) {
                 writeConfig(); // Config got modified
             }
         }
         culling = new OcclusionCullingInstance(config.tracingDistance, new Provider());
         cullTask = new CullTask(culling, config.blockEntityWhitelist);
 
-		cullThread = new Thread(cullTask, "CullThread");
-		cullThread.setUncaughtExceptionHandler((thread, ex) -> {
-			LOGGER.error("The CullingThread has crashed! Please report the following stacktrace!", ex);
-		});
+        cullThread = new Thread(cullTask, "CullThread");
+        cullThread.setUncaughtExceptionHandler((thread, ex) -> {
+            LOGGER.error("The CullingThread has crashed! Please report the following stacktrace!", ex);
+        });
         LOGGER.info("Starting CullingThread");
-		cullThread.start();
-	}
-	
+        cullThread.start();
+    }
+
     public void writeConfig() {
         if (settingsFile.exists())
             settingsFile.delete();
@@ -83,11 +83,11 @@ public class EntityCullingMod implements ClientModInitializer {
             e1.printStackTrace();
         }
     }
-    
+
     public void worldTick() {
         cullTask.requestCull = true;
     }
-    
+
     public void clientTick() {
         if (keybind.isKeyDown()) {
             if (pressed)
@@ -95,7 +95,7 @@ public class EntityCullingMod implements ClientModInitializer {
             pressed = true;
             enabled = !enabled;
             EntityPlayerSP player = Minecraft.getMinecraft().player;
-            if(enabled) {
+            if (enabled) {
                 if (player != null) {
                     Minecraft.getMinecraft().ingameGUI.addChatMessage(ChatType.SYSTEM, new TextComponentString("Culling on"));
                 }

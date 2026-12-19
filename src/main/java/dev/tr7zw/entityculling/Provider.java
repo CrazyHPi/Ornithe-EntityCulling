@@ -10,7 +10,7 @@ public class Provider implements DataProvider {
 
     private final Minecraft client = Minecraft.getMinecraft();
     private WorldClient world = null;
-    
+
     @Override
     public boolean prepareChunk(int chunkX, int chunkZ) {
         world = client.world;
