@@ -3,6 +3,7 @@ package dev.tr7zw.entityculling;
 import com.logisticscraft.occlusionculling.OcclusionCullingInstance;
 import com.logisticscraft.occlusionculling.util.Vec3d;
 import dev.tr7zw.entityculling.access.Cullable;
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityArmorStand;
@@ -28,7 +29,7 @@ public class CullTask implements Runnable {
 	private final int hitboxLimit = EntityCullingMod.instance.config.hitboxLimit;
 	private final Set<String> unCullable;
 	public long lastTime = 0;
-	
+
 	// reused preallocated vars
 	private Vec3d lastPos = new Vec3d(0, 0, 0);
 	private Vec3d aabbMin = new Vec3d(0, 0, 0);
@@ -38,7 +39,7 @@ public class CullTask implements Runnable {
 		this.culling = culling;
 		this.unCullable = unCullable;
 	}
-	
+
 	@Override
 	public void run() {
 		while (client != null) { // not correct, but the running field is hidden
@@ -68,6 +69,13 @@ public class CullTask implements Runnable {
 								break; // We are not synced to the main thread, so NPE's/CME are allowed here and way less
 								// overhead probably than trying to sync stuff up for no really good reason
 							}
+
+							// check for block entity with no client world,
+							// loaded outside of render distance or EmptyChunk
+							if (entry.isInvalid() || !entry.hasWorld()) {
+								continue;
+							}
+
 							if(unCullable.contains(entry.getBlockType().getLocalizedName())) {
 								continue;
 							}
@@ -129,7 +137,7 @@ public class CullTask implements Runnable {
 		}
 		LOGGER.info("Shutting down culling task!");
 	}
-	
+
 	// 1.8 doesnt know where the heck the camera is... what?!?
 	private net.minecraft.util.math.Vec3d getCameraPos() {
 	    if (client.gameSettings.thirdPersonView == 0) {
@@ -175,7 +183,7 @@ public class CullTask implements Runnable {
 //        System.out.println(newPosX + " " + newPosY + " " + newPosZ);
 //        return vec;
 	}
-	
+
 	private boolean isSkippableArmorstand(Entity entity) {
 	    if(!EntityCullingMod.instance.config.skipMarkerArmorStands)return false;
 	    return entity instanceof EntityArmorStand && ((EntityArmorStand) entity).hasMarker();
